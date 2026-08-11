@@ -198,6 +198,7 @@
     .primary-button:hover { background: var(--coral-dark); transform: translateY(-2px); box-shadow: 0 12px 22px rgba(255, 107, 87, .28); }
     .secondary-button { color: var(--ink); background: #edf1f7; }
     .secondary-button:hover { background: #e1e7f0; }
+    .names-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
 
     .inner-screen { max-width: 640px; margin: 0 auto; }
     .screen-heading { margin-bottom: 28px; }
@@ -319,7 +320,10 @@
           <form id="namesForm" class="panel" novalidate>
             <div id="namesList" class="names-list"></div>
             <p id="namesError" class="error" aria-live="polite"></p>
-            <button class="primary-button" type="submit">Start <span aria-hidden="true">→</span></button>
+            <div class="names-actions">
+              <button id="randomNamesButton" class="secondary-button" type="button">Nomi a Caso</button>
+              <button class="primary-button" type="submit">Start <span aria-hidden="true">→</span></button>
+            </div>
           </form>
         </div>
       </section>
@@ -371,12 +375,35 @@
     const gamesPlayedElement = document.getElementById('gamesPlayed');
     const playerCountInput = document.getElementById('playerCount');
     const namesList = document.getElementById('namesList');
+    const randomNamesButton = document.getElementById('randomNamesButton');
     const dragCard = document.getElementById('dragCard');
     const revealZone = document.getElementById('revealZone');
     const nextPlayerButton = document.getElementById('nextPlayerButton');
     let dragStartY = 0;
     let currentOffset = 0;
     let isDragging = false;
+    const randomNames = [
+      'Orso Bruno',
+      'Raffa Giraffa',
+      'Mangusta Giusta',
+      'Lillo Coccodrillo',
+      'Gatto Matto',
+      'Volpe Furba',
+      'Panda Banda',
+      'Tigre Pigre',
+      'Gallo Sballo',
+      'Rospo Rosco',
+      'Mulo Sbronzo',
+      'Tasso Grasso',
+      'Foca Sciocca',
+      'Lupo Cupo',
+      'Zebra Allegra',
+      'Leone Cialtrone',
+      'Rana Strana',
+      'Criceto Discreto',
+      'Castoro Canoro',
+      'Geco Cieco'
+    ];
 
     function getGamesPlayed() {
       return Number.parseInt(localStorage.getItem('killerGamesPlayed') || '0', 10);
@@ -417,6 +444,24 @@
         [shuffled[index], shuffled[randomIndex]] = [shuffled[randomIndex], shuffled[index]];
       }
       return shuffled;
+    }
+
+    function fillEmptyNames() {
+      const inputs = [...namesList.querySelectorAll('input')];
+      const occupiedNames = new Set(inputs.map((input) => input.value.trim().toLowerCase()).filter(Boolean));
+      const emptyInputs = inputs.filter((input) => !input.value.trim());
+      const availableNames = shuffle(randomNames.filter((name) => !occupiedNames.has(name.toLowerCase())));
+      const error = document.getElementById('namesError');
+
+      if (availableNames.length < emptyInputs.length) {
+        error.textContent = 'Non ci sono abbastanza nomi casuali disponibili per tutti i giocatori.';
+        return;
+      }
+
+      emptyInputs.forEach((input, index) => {
+        input.value = availableNames[index];
+      });
+      error.textContent = '';
     }
 
     function setupGame(names) {
@@ -513,6 +558,8 @@
       error.textContent = '';
       setupGame(names);
     });
+
+    randomNamesButton.addEventListener('click', fillEmptyNames);
 
     // Pointer Events coprono mouse, penna e touch con una sola logica.
     dragCard.addEventListener('pointerdown', startDrag);
